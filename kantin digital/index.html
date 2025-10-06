@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Digital SMAN 1 Dramaga</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* gray-50 */
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Main Container -->
+    <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">
+                Kantin Digital SMAN 1 Dramaga
+            </h1>
+            <p class="mt-1 text-base text-gray-600">Pesan makanan favoritmu di SMAN 1 Dramaga jadi lebih mudah!</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Menu Section -->
+            <div class="lg:col-span-2">
+                <h2 class="text-2xl font-bold mb-6">Menu Hari Ini</h2>
+                <div id="menu-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Menu items will be injected here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Order Summary Section -->
+            <aside class="lg:col-span-1">
+                <div class="sticky top-8 bg-white p-6 rounded-2xl shadow-lg">
+                    <!-- School Balance -->
+                    <div class="mb-6 p-4 bg-indigo-50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <p class="text-sm font-medium text-indigo-800">Saldo Anda</p>
+                            <button id="topup-button" class="text-sm font-semibold text-indigo-600 hover:underline">Top Up</button>
+                        </div>
+                        <p id="school-balance" class="text-2xl font-bold text-indigo-900 text-left">Rp 0</p>
+                    </div>
+
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-shopping-cart mr-3 text-indigo-500"></i>
+                        Pesanan Anda
+                    </h2>
+
+                    <!-- Cart Items -->
+                    <div id="cart-items" class="space-y-4 max-h-72 overflow-y-auto pr-2">
+                         <!-- Cart items will be injected here -->
+                    </div>
+                    
+                    <p id="empty-cart-message" class="text-center text-gray-500 py-8">Keranjang belanja masih kosong.</p>
+                    
+                    <!-- Order Total & Payment -->
+                    <div id="order-summary" class="hidden">
+                        <div class="border-t border-gray-200 mt-6 pt-6">
+                            <div class="flex justify-between items-center text-lg font-semibold">
+                                <span>Total</span>
+                                <span id="cart-total">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold mb-3">Metode Pembayaran</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-500">
+                                    <input type="radio" name="payment" value="qris" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300" checked>
+                                    <span class="ml-3 font-medium">QRIS</span>
+                                </label>
+                                <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-500">
+                                    <input type="radio" name="payment" value="saldo-sekolah" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">
+                                    <span class="ml-3 font-medium">Saldo Sekolah</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Checkout Button -->
+                        <button id="checkout-button" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-xl mt-8 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300">
+                            Pesan Sekarang
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+        
+        <!-- Footer for Admin Link -->
+        <footer class="text-center mt-12 border-t pt-6">
+            <p class="text-gray-600">Apakah Anda seorang admin? <a href="admin.html" class="text-indigo-600 hover:underline font-semibold">Buka Panel Admin</a></p>
+        </footer>
+
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-md w-full">
+            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-5">
+                <i class="fas fa-check text-4xl text-green-600"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900">Pesanan Berhasil!</h3>
+            <p class="text-gray-600 mt-2">Terima kasih! Pesananmu sedang disiapkan oleh masing-masing pedagang.</p>
+            <button id="close-modal-button" class="mt-6 w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Up Modal -->
+    <div id="topup-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">Top Up Saldo Sekolah</h3>
+            
+            <!-- Amount Input -->
+            <div class="mb-4">
+                <label for="topup-amount" class="block text-sm font-medium text-gray-700 text-left">Jumlah Top Up (Rp)</label>
+                <input type="number" id="topup-amount" name="topup-amount" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Contoh: 50000">
+            </div>
+
+            <!-- Quick Amount Buttons -->
+            <div class="flex gap-2 mb-6">
+                <button class="topup-quick-amount flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200" data-amount="10000">10rb</button>
+                <button class="topup-quick-amount flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200" data-amount="20000">20rb</button>
+                <button class="topup-quick-amount flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200" data-amount="50000">50rb</button>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-4">
+                <button id="close-topup-modal-button" class="flex-1 bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Batal</button>
+                <button id="confirm-topup-button" class="flex-1 bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- DATA ---
+            let schoolBalance = 50000; // Saldo awal
+            const menuData = [
+                { id: 1, name: 'Nasi Goreng Spesial', price: 15000, image: 'https://placehold.co/800x600/fca5a5/450a0a?text=Nasi+Goreng', category: 'Makanan Berat', vendor: 'Kantin Bu Susi' },
+                { id: 2, name: 'Mie Ayam Bakso', price: 12000, image: 'https://placehold.co/800x600/fdba74/7c2d12?text=Mie+Ayam', category: 'Makanan Berat', vendor: 'Kantin Bu Susi' },
+                { id: 3, name: 'Soto Ayam', price: 10000, image: 'https://placehold.co/800x600/fef08a/854d0e?text=Soto+Ayam', category: 'Makanan Berat', vendor: 'Kantin Bu Susi' },
+                { id: 6, name: 'Gado-gado', price: 12000, image: 'https://placehold.co/800x600/a3e635/166534?text=Gado-Gado', category: 'Makanan Sehat', vendor: 'Warung Pak Budi' },
+                { id: 8, name: 'Aneka Gorengan', price: 1000, image: 'https://placehold.co/800x600/f9a8d4/831843?text=Gorengan', category: 'Cemilan', vendor: 'Warung Pak Budi' },
+                { id: 4, name: 'Es Teh Manis', price: 3000, image: 'https://placehold.co/800x600/bfdbfe/1e3a8a?text=Es+Teh', category: 'Minuman Dingin', vendor: 'Kios Minuman Segar' },
+                { id: 5, name: 'Es Jeruk', price: 5000, image: 'https://placehold.co/800x600/fde68a/92400e?text=Es+Jeruk', category: 'Minuman Dingin', vendor: 'Kios Minuman Segar' },
+                { id: 7, name: 'Kopi Susu', price: 8000, image: 'https://placehold.co/800x600/d1d5db/1f2937?text=Kopi+Susu', category: 'Minuman Panas', vendor: 'Kios Minuman Segar' },
+            ];
+            
+            let cart = [];
+
+            // --- DOM ELEMENTS ---
+            const menuList = document.getElementById('menu-list');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const orderSummary = document.getElementById('order-summary');
+            const checkoutButton = document.getElementById('checkout-button');
+            const successModal = document.getElementById('success-modal');
+            const closeModalButton = document.getElementById('close-modal-button');
+            const schoolBalanceElement = document.getElementById('school-balance');
+            const paymentRadios = document.querySelectorAll('input[name="payment"]');
+            
+            // Top Up Modal Elements
+            const topupButton = document.getElementById('topup-button');
+            const topupModal = document.getElementById('topup-modal');
+            const closeTopupModalButton = document.getElementById('close-topup-modal-button');
+            const confirmTopupButton = document.getElementById('confirm-topup-button');
+            const topupAmountInput = document.getElementById('topup-amount');
+            const topupQuickAmountButtons = document.querySelectorAll('.topup-quick-amount');
+
+
+            // --- FUNCTIONS ---
+            const formatRupiah = (number) => {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(number);
+            };
+
+            const renderBalance = () => {
+                schoolBalanceElement.textContent = formatRupiah(schoolBalance);
+            };
+            
+            const renderMenu = () => {
+                let menuHTML = '';
+                const vendors = [...new Set(menuData.map(item => item.vendor))];
+
+                vendors.forEach(vendor => {
+                    menuHTML += `<div class="col-span-1 sm:col-span-2 xl:col-span-3"><h3 class="text-xl font-bold text-gray-800 mb-4 mt-8 border-b-2 border-indigo-200 pb-2">${vendor}</h3></div>`;
+                    const vendorItems = menuData.filter(item => item.vendor === vendor);
+                    vendorItems.forEach(item => {
+                        menuHTML += `
+                            <div class="menu-card bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 flex flex-col">
+                                <img src="${item.image}" alt="${item.name}" class="w-full h-40 object-cover">
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <div class="flex-grow">
+                                        <h3 class="font-bold text-lg truncate">${item.name}</h3>
+                                        <p class="text-sm text-gray-500">${item.category}</p>
+                                    </div>
+                                    <div class="flex justify-between items-center mt-4">
+                                        <span class="font-semibold text-indigo-600 text-lg">${formatRupiah(item.price)}</span>
+                                        <button onclick="addToCart(${item.id})" class="bg-indigo-100 text-indigo-700 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-indigo-200 transition-colors">+ Tambah</button>
+                                    </div>
+                                </div>
+                            </div>`;
+                    });
+                });
+                menuList.innerHTML = menuHTML;
+            };
+
+            const validateCheckoutButton = () => {
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const selectedPayment = document.querySelector('input[name="payment"]:checked').value;
+                if (selectedPayment === 'saldo-sekolah' && total > schoolBalance) {
+                    checkoutButton.disabled = true;
+                    checkoutButton.textContent = 'Saldo Tidak Cukup';
+                    checkoutButton.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    checkoutButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                } else {
+                    checkoutButton.disabled = false;
+                    checkoutButton.textContent = 'Pesan Sekarang';
+                    checkoutButton.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                    checkoutButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                }
+            };
+
+            const updateCartUI = () => {
+                if (cart.length === 0) {
+                    emptyCartMessage.style.display = 'block';
+                    orderSummary.style.display = 'none';
+                    cartItemsContainer.innerHTML = '';
+                } else {
+                    emptyCartMessage.style.display = 'none';
+                    orderSummary.style.display = 'block';
+                    cartItemsContainer.innerHTML = cart.map((item, index) => `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">${item.name}</p>
+                                <p class="text-sm text-gray-500">${item.vendor} - ${formatRupiah(item.price)}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center border rounded-md">
+                                     <button onclick="changeQuantity(${item.id}, -1)" class="px-2 py-1 text-gray-600 hover:bg-gray-100">-</button>
+                                     <span class="px-2 font-medium">${item.quantity}</span>
+                                     <button onclick="changeQuantity(${item.id}, 1)" class="px-2 py-1 text-gray-600 hover:bg-gray-100">+</button>
+                                </div>
+                                <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </div>`).join('');
+                    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    cartTotalElement.textContent = formatRupiah(total);
+                }
+                validateCheckoutButton();
+            };
+            
+            window.addToCart = (itemId) => {
+                const itemToAdd = menuData.find(item => item.id === itemId);
+                const existingItem = cart.find(item => item.id === itemId);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ ...itemToAdd, quantity: 1 });
+                }
+                updateCartUI();
+            };
+
+            window.removeFromCart = (itemIndex) => {
+                cart.splice(itemIndex, 1);
+                updateCartUI();
+            };
+            
+            window.changeQuantity = (itemId, change) => {
+                const cartItem = cart.find(item => item.id === itemId);
+                if(cartItem) {
+                    cartItem.quantity += change;
+                    if(cartItem.quantity <= 0) {
+                        cart = cart.filter(item => item.id !== itemId);
+                    }
+                }
+                updateCartUI();
+            };
+
+            const handleCheckout = () => {
+                if (cart.length === 0) return;
+                
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const selectedPayment = document.querySelector('input[name="payment"]:checked').value;
+
+                if (selectedPayment === 'saldo-sekolah') {
+                    if (schoolBalance >= total) {
+                        schoolBalance -= total;
+                        renderBalance();
+                    } else {
+                        return;
+                    }
+                }
+                
+                // Save transaction to history in localStorage
+                const transaction = {
+                    id: Date.now(),
+                    date: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+                    items: [...cart],
+                    total: total,
+                    paymentMethod: selectedPayment.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())
+                };
+
+                // Retrieve existing history, add new one, and save back
+                let history = JSON.parse(localStorage.getItem('kantinDigitalTransactions')) || [];
+                history.push(transaction);
+                localStorage.setItem('kantinDigitalTransactions', JSON.stringify(history));
+
+
+                successModal.classList.remove('hidden');
+                cart = [];
+                updateCartUI();
+            };
+
+            const handleTopUp = () => {
+                const amount = parseInt(topupAmountInput.value, 10);
+                if (!isNaN(amount) && amount > 0) {
+                    schoolBalance += amount;
+                    renderBalance();
+                    validateCheckoutButton(); // Re-validate button in case saldo is now enough
+                    topupAmountInput.value = ''; // Clear input
+                    topupModal.classList.add('hidden'); // Hide modal
+                } else {
+                    // Optional: show an error message for invalid input
+                    console.error("Jumlah top up tidak valid");
+                }
+            };
+            
+            // --- EVENT LISTENERS ---
+            checkoutButton.addEventListener('click', handleCheckout);
+            closeModalButton.addEventListener('click', () => successModal.classList.add('hidden'));
+            paymentRadios.forEach(radio => radio.addEventListener('change', validateCheckoutButton));
+
+            // Top Up Listeners
+            topupButton.addEventListener('click', () => {
+                topupModal.classList.remove('hidden');
+            });
+            closeTopupModalButton.addEventListener('click', () => {
+                topupModal.classList.add('hidden');
+            });
+            confirmTopupButton.addEventListener('click', handleTopUp);
+            topupQuickAmountButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    topupAmountInput.value = button.dataset.amount;
+                });
+            });
+
+
+            // --- INITIAL RENDER ---
+            renderBalance();
+            renderMenu();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
+
